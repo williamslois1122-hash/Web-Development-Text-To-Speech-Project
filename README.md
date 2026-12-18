@@ -4,6 +4,10 @@ Web app that converts text into speech. You type or paste some text, pick a lang
 
 Built with React (Vite) for the frontend and Node.js + Express for the backend. For the TTS service it uses Google Translate TTS by default (free, no API key). ElevenLabs can also be used if you have an API key.
 
+**Live demo:** https://web-development-text-to-speech-proj.vercel.app
+
+**Backend API:** https://tts-server-ql5c.onrender.com/api/health
+
 ![screenshot](docs/screenshots/home.png)
 
 ## Features
@@ -156,6 +160,9 @@ Frontend (manual): empty text, long text, changing language and voice, loading s
 API: import the Postman collection and run it. It has requests for all endpoints and the error cases.
 
 ## Deployment
+
+- Frontend (Vercel): https://web-development-text-to-speech-proj.vercel.app
+- Backend (Render): https://tts-server-ql5c.onrender.com
 
 Backend on Render: the repo has a `render.yaml`, so on Render choose New > Blueprint and pick this repo. It uses root directory `server`, build `npm install`, start `npm start`. Set `CORS_ORIGIN` to the frontend url.
 

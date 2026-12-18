@@ -1,11 +1,11 @@
 {
   "info": {
     "name": "Text-to-Speech API",
-    "description": "Requests for the Text-to-Speech application backend (Node.js + Express). Set the baseUrl variable to your server (default http://localhost:5000).",
+    "description": "Requests for the Text-to-Speech application backend (Node.js + Express). baseUrl points to the deployed backend, change it to http://localhost:5000 for local testing.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "baseUrl", "value": "https://tts-server-ql5c.onrender.com" },
     { "key": "audioUrl", "value": "" }
   ],
   "item": [
