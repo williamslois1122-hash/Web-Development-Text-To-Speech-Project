@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: tts-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: TTS_PROVIDER
+        value: google
+      - key: MAX_TEXT_LENGTH
+        value: "500"
+      # set this to the vercel url after the frontend is deployed
+      - key: CORS_ORIGIN
+        sync: false

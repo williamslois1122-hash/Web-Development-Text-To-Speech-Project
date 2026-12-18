@@ -22,7 +22,7 @@ export const config = Object.freeze({
   nodeEnv: process.env.NODE_ENV || 'development',
   corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:5173')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   trustProxy: toBool(process.env.TRUST_PROXY),
 

@@ -157,9 +157,11 @@ API: import the Postman collection and run it. It has requests for all endpoints
 
 ## Deployment
 
-Backend on Render: root directory `server`, build `npm install`, start `npm start`. Set `NODE_ENV=production`, `TRUST_PROXY=true` and `CORS_ORIGIN` to the frontend url.
+Backend on Render: the repo has a `render.yaml`, so on Render choose New > Blueprint and pick this repo. It uses root directory `server`, build `npm install`, start `npm start`. Set `CORS_ORIGIN` to the frontend url.
 
-Frontend on Vercel: root directory `client`, build `npm run build`, output `dist`. Set `VITE_API_BASE_URL` to the backend url.
+Frontend on Vercel: import the repo, set root directory to `client` (build `npm run build`, output `dist`). Set `VITE_API_BASE_URL` to the backend url.
+
+Note: the free Render plan sleeps after 15 minutes without requests, so the first request after that can take about a minute.
 
 ## Database
 
