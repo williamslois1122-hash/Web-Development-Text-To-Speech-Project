@@ -1,0 +1,340 @@
+{
+  "info": {
+    "name": "Text-to-Speech API",
+    "description": "Requests for the Text-to-Speech application backend (Node.js + Express). Set the baseUrl variable to your server (default http://localhost:5000).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "audioUrl", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/config",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/config" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('has maxTextLength', () => pm.expect(pm.response.json().maxTextLength).to.be.a('number'));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voices",
+      "item": [
+        {
+          "name": "GET /api/languages",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/languages" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/voices",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/voices" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('voices array', () => pm.expect(pm.response.json().voices).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/voices?language=hi-IN",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/voices?language=hi-IN",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "voices"],
+              "query": [{ "key": "language", "value": "hi-IN" }]
+            }
+          }
+        },
+        {
+          "name": "GET /api/voices?language=xx-XX (400)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/voices?language=xx-XX",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "voices"],
+              "query": [{ "key": "language", "value": "xx-XX" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Text to Speech",
+      "item": [
+        {
+          "name": "POST /api/tts (English)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hello, welcome to the Text-to-Speech application.\",\n  \"language\": \"en-US\",\n  \"voice\": \"en-us-female\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('success with audioUrl', () => { pm.expect(body.success).to.be.true; pm.expect(body.audioUrl).to.match(/^\\/audio\\//); });",
+                  "pm.collectionVariables.set('audioUrl', body.audioUrl);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/tts (Hindi)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"नमस्ते, टेक्स्ट-टू-स्पीच एप्लिकेशन में आपका स्वागत है।\",\n  \"language\": \"hi-IN\",\n  \"voice\": \"hi-in-female\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tts"
+          }
+        },
+        {
+          "name": "GET generated audio",
+          "request": { "method": "GET", "url": "{{baseUrl}}{{audioUrl}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is mp3', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('audio/mpeg'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download generated audio",
+          "request": { "method": "GET", "url": "{{baseUrl}}{{audioUrl}}?download=1" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('attachment', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment'));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Error cases",
+      "item": [
+        {
+          "name": "Empty text (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"   \",\n  \"language\": \"en-US\",\n  \"voice\": \"en-us-female\"\n}" },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('EMPTY_TEXT', () => pm.expect(pm.response.json().error.code).to.eql('EMPTY_TEXT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Text too long (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"{{longText}}\",\n  \"language\": \"en-US\",\n  \"voice\": \"en-us-female\"\n}" },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": ["pm.variables.set('longText', 'a'.repeat(501));"] }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('TEXT_TOO_LONG', () => pm.expect(pm.response.json().error.code).to.eql('TEXT_TOO_LONG'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid language (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello\",\n  \"language\": \"xx-XX\",\n  \"voice\": \"en-us-female\"\n}" },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('INVALID_LANGUAGE', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_LANGUAGE'));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid voice (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello\",\n  \"language\": \"en-US\",\n  \"voice\": \"no-such-voice\"\n}" },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('INVALID_VOICE', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_VOICE'));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voice not in language (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello\",\n  \"language\": \"en-US\",\n  \"voice\": \"hi-in-female\"\n}" },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('VOICE_LANGUAGE_MISMATCH', () => pm.expect(pm.response.json().error.code).to.eql('VOICE_LANGUAGE_MISMATCH'));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong Content-Type (415)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "text/plain" }],
+            "body": { "mode": "raw", "raw": "Hello" },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 415', () => pm.response.to.have.status(415));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"text\": " },
+            "url": "{{baseUrl}}/api/tts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('INVALID_JSON', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_JSON'));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown route (404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/does-not-exist" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
